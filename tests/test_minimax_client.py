@@ -116,8 +116,10 @@ class TestOpenAIClientInit:
                 "http://config-host:11434/v1",
             ),
             (None, {"OLLAMA_HOST": "nas.local:11434"}, "http://nas.local:11434/v1"),
+            (None, {"OLLAMA_HOST": "0.0.0.0"}, "http://0.0.0.0:11434/v1"),
+            ("nas.local", {}, "http://nas.local/v1"),
         ],
-        ids=["default", "append-v1", "existing-v1", "env", "config-over-env", "host-without-scheme"],
+        ids=["default", "append-v1", "existing-v1", "env", "config-over-env", "host-without-scheme", "host-without-port", "config-without-port"],
     )
     def test_ollama_base_url(self, monkeypatch, base_url, env, expected):
         for key in ("HORIZON_OLLAMA_BASE_URL", "OLLAMA_BASE_URL", "OLLAMA_HOST"):

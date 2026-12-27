@@ -374,7 +374,8 @@ Omit `base_url` to use the default `http://localhost:11434/v1`.
 For remote Ollama servers, set `ai.base_url` in the active config file or set
 `HORIZON_OLLAMA_BASE_URL` in `.env`. `OLLAMA_BASE_URL` and `OLLAMA_HOST` are
 also recognized. If the value omits `/v1`, Horizon appends it automatically
-for Ollama's OpenAI-compatible endpoint.
+for Ollama's OpenAI-compatible endpoint. A bare `OLLAMA_HOST` such as `nas.local`
+uses port `11434`, as in Ollama itself.
 
 ### AI throttling
 

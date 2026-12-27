@@ -399,6 +399,8 @@ class OpenAIClient(_OpenAIChatClient):
         if not base_url:
             for env_name in cls._BASE_URL_ENVS.get(config.provider.value, ()):
                 base_url = os.getenv(env_name, "").strip()
+                if env_name == "OLLAMA_HOST" and re.fullmatch(r"[^:/]+", base_url):
+                    base_url += ":11434"
                 if base_url:
                     break
         if not base_url:
