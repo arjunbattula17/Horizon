@@ -131,6 +131,9 @@
     });
 
     apply(current);
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted && !sections.length) apply(current);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
