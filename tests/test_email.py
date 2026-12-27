@@ -81,6 +81,7 @@ def test_send_daily_summary_uses_smtp_username_when_configured(monkeypatch):
 
     smtp = FakeSMTP.instances[0]
     assert sent == 1
+    assert smtp.kwargs["timeout"] == 60
     assert smtp.login_calls == [("resend", "secret")]
     assert len(smtp.messages) == 1
     assert isinstance(smtp.messages[0], MIMEMultipart)
@@ -136,6 +137,7 @@ def test_open_smtp_uses_starttls_outside_implicit_tls_port(monkeypatch):
     assert server.ehlo_calls == 2
     assert len(server.starttls_calls) == 1
     assert "context" in server.starttls_calls[0]
+    assert server.kwargs == {"timeout": 60}
 
 
 def test_open_smtp_closes_connection_when_starttls_fails(monkeypatch):

@@ -987,7 +987,7 @@ Email delivery is optional and disabled unless `email.enabled` is `true`. Horizo
 ```
 
 - `enabled`: Turns email subscription handling and daily email delivery on or off.
-- `smtp_server` / `smtp_port`: SMTP server used to send emails.
+- `smtp_server` / `smtp_port`: SMTP server used to send emails. If it does not answer within 60 seconds, Horizon counts the remaining emails for that language as failed and continues the run.
 - `smtp_username`: Optional SMTP login username. If omitted, Horizon uses `email_address`.
 - `imap_enabled`: Turns IMAP subscribe/unsubscribe checks on or off. Set it to `false` for send-only SMTP providers.
 - `imap_server` / `imap_port`: IMAP server used to scan incoming subscription requests when `imap_enabled` is `true`.
