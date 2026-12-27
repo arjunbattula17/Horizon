@@ -75,13 +75,21 @@ def _news_row(
 
 
 class TestFetchGuards:
-    def test_reports_failure_when_obb_not_installed(self):
+    @pytest.mark.parametrize(
+        ("load", "error"),
+        [
+            (MagicMock(return_value=None), "ImportError"),
+            (MagicMock(side_effect=RuntimeError("build is locked")), "RuntimeError: build is locked"),
+        ],
+    )
+    def test_reports_failure_when_obb_cannot_be_loaded(self, monkeypatch, load, error):
+        monkeypatch.setattr(OpenBBScraper, "_try_import_obb", load)
         scraper = _make_scraper(_cfg(), obb=None)
         since = datetime.now(timezone.utc) - timedelta(days=1)
         result = asyncio.run(scraper.fetch(since))
         assert result.items == []
         assert result.status == "failure"
-        assert "openbb" in result.failures
+        assert error in result.failures["openbb"]
 
     def test_returns_empty_when_disabled(self):
         obb = MagicMock()

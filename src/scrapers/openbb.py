@@ -61,7 +61,12 @@ class OpenBBScraper(BaseScraper):
         """
         super().__init__({"openbb": config}, http_client)
         self.openbb_config = config
-        self._obb = self._try_import_obb()
+        self._obb = None
+        self._obb_error: Exception = ImportError("Install the openbb extra to enable this source")
+        try:
+            self._obb = self._try_import_obb()
+        except Exception as exc:
+            self._obb_error = exc
 
     @staticmethod
     def _try_import_obb() -> Optional[Any]:
@@ -96,7 +101,7 @@ class OpenBBScraper(BaseScraper):
         if not self.openbb_config.enabled:
             return result
         if not self._obb:
-            result.fail("openbb", ImportError("Install the openbb extra to enable this source"))
+            result.fail("openbb", self._obb_error)
             return result
 
         since_utc = ensure_utc(since)

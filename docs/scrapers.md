@@ -192,7 +192,7 @@ Subreddits and users are fetched sequentially. Comments are sorted by score, lim
 
 Uses the [OpenBB Platform](https://www.openbb.co/platform) Python SDK to fetch company news and optional filings for one or more ticker watchlists.
 
-The scraper imports `openbb` lazily. If the optional dependency is not installed, it reports a source failure. Other healthy sources can still produce a digest; the CLI fails when every attempted source fails.
+The scraper imports `openbb` lazily. If the optional dependency is not installed or cannot be loaded, it reports a source failure. Other healthy sources can still produce a digest; the CLI fails when every attempted source fails.
 
 **Config** (`sources.openbb`):
 
