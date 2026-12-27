@@ -1015,7 +1015,7 @@ Resend SMTP example:
 }
 ```
 
-Set `RESEND_API_KEY` in `.env`. Recipients are loaded from `<data-dir>/subscribers.json` (`data/subscribers.json` by default).
+Set `RESEND_API_KEY` in `.env`. Recipients are loaded from `<data-dir>/subscribers.json` (`data/subscribers.json` by default). When `imap_enabled` is `false`, create this file yourself as a JSON list of addresses, for example `["you@example.com"]`.
 
 ## Webhook Notification
 
