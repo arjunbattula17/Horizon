@@ -50,7 +50,7 @@ pre {
 }
 
 hr {
-  border-color: var(--hz-border) !important;
+  background-color: var(--hz-border) !important;
 }
 
 h1, h2, h3, h4, h5, h6 {
