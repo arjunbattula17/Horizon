@@ -139,20 +139,24 @@ def test_extra_body_options_reach_litellm(fake_litellm, monkeypatch):
 
 def test_rejected_temperature_is_learned_once(fake_litellm, monkeypatch):
     monkeypatch.setenv("LITELLM_API_KEY", "sk-test")
-    fake_litellm.acompletion.side_effect = [
-        _FakeBadRequestError("temperature is not supported with this model"),
-        _response("first"),
-        _response("second"),
-    ]
+
+    async def reject_temperature(**kwargs):
+        await asyncio.sleep(0)
+        if "temperature" in kwargs:
+            raise _FakeBadRequestError("temperature is not supported with this model")
+        return _response("ok")
+
+    fake_litellm.acompletion.side_effect = reject_temperature
     client = create_ai_client(_make_config())
 
-    assert _complete(client) == "first"
-    assert _complete(client) == "second"
+    async def complete_in_parallel():
+        return await asyncio.gather(*(client.complete("system", "user") for _ in range(2)))
+
+    assert asyncio.run(complete_in_parallel()) == ["ok", "ok"]
+    assert _complete(client) == "ok"
 
     calls = fake_litellm.acompletion.await_args_list
-    assert "temperature" in calls[0].kwargs
-    assert "temperature" not in calls[1].kwargs
-    assert "temperature" not in calls[2].kwargs
+    assert ["temperature" in call.kwargs for call in calls] == [True, True, False, False, False]
 
 
 def test_other_bad_requests_are_raised(fake_litellm, monkeypatch):

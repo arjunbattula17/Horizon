@@ -567,12 +567,13 @@ class LiteLLMClient(AIClient):
         temperature = self.temperature if temperature is None else temperature
         max_tokens = self.max_tokens if max_tokens is None else max_tokens
 
+        include_temperature = self._supports_temperature
         try:
             response = await self._do_request(system, user, temperature, max_tokens)
         except self._litellm.BadRequestError as exc:
             # drop_params covers models LiteLLM knows; a proxy alias can still
             # hide a model that rejects temperature, so learn it once.
-            if not self._supports_temperature or not _is_temperature_unsupported(str(exc)):
+            if not include_temperature or not _is_temperature_unsupported(str(exc)):
                 raise
             self._supports_temperature = False
             response = await self._do_request(system, user, temperature, max_tokens)
