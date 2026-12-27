@@ -216,7 +216,7 @@ def test_source_count_excludes_empty_and_disabled_targets():
 def test_merge_configs_preserves_all_existing_configuration_and_deduplicates_lists():
     existing = Config.model_validate(
         {
-            "ai": {"provider": "openai", "model": "old", "api_key_env": "OLD_KEY"},
+            "ai": {"provider": "openai", "model": "old", "api_key_env": "OLD_KEY", "max_tokens": 65536},
             "collection": {"time_window_hours": 36},
             "digest": {"max_items": 9},
             "extractors": {"html": {"type": "trafilatura", "favor_precision": True}},
@@ -289,6 +289,23 @@ def test_merge_configs_preserves_all_existing_configuration_and_deduplicates_lis
     assert merged.sources.reddit.users[0].fetch_limit == 3
     assert merged.sources.telegram.channels[0].enabled is False
     assert merged.sources.telegram.channels[0].fetch_limit == 7
+
+
+@pytest.mark.parametrize("models", [
+    {"provider": "openai", "model": "old", "api_key_env": "OLD_KEY"},
+    {"models": [
+        {"provider": "deepseek", "model": "first", "api_key_env": "FIRST_KEY"},
+        {"provider": "openai", "model": "old", "api_key_env": "OLD_KEY"},
+    ]},
+])
+def test_merge_configs_keeps_ai_settings_of_a_configured_provider(models):
+    settings = {"max_tokens": 2048, "throttle_sec": 4.5, "analysis_concurrency": 5, "enrichment_concurrency": 3}
+    existing = Config.model_validate({"ai": {**models, **settings, "languages": ["fr"]}, "sources": {}})
+    ai = AIConfig(provider=AIProvider.OPENAI, model="new", api_key_env="NEW_KEY", temperature=0.5)
+
+    merged = wizard.merge_configs(wizard.build_config(ai, []), existing)
+
+    assert merged.ai == ai.model_copy(update=settings)
 
 
 def test_merge_configs_enables_sources_when_new_targets_are_added():

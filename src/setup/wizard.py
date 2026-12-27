@@ -18,6 +18,7 @@ from ..cli.logging import configure_logging
 from ..models import (
     AIConfig,
     AIProvider,
+    AISettings,
     AI_PROVIDER_DEFAULTS,
     CollectionConfig,
     Config,
@@ -33,6 +34,7 @@ from ..models import (
     SourcesConfig,
     TelegramChannelConfig,
     TelegramConfig,
+    configured_models,
 )
 from ..storage.manager import ConfigError, StorageManager
 from .presets import load_presets, match_sources
@@ -372,7 +374,7 @@ def merge_configs(new_config: Config, existing_config: Config) -> Config:
     """Merge new config into existing config, deduplicating sources.
 
     Rules:
-    - ai: use the newly selected provider settings
+    - ai: use the newly selected provider settings and languages; preserve the other shared settings for the same provider
     - collection / digest: preserve existing values because the wizard does not prompt for them
     - sources: preserve all existing routes and append only new targets
 
@@ -385,6 +387,9 @@ def merge_configs(new_config: Config, existing_config: Config) -> Config:
     """
     merged = existing_config.model_copy(deep=True)
     merged.ai = new_config.ai.model_copy(deep=True)
+    if merged.ai.provider in [entry.provider for entry in configured_models(existing_config.ai)]:
+        kept = existing_config.ai.model_dump(include=AISettings.model_fields.keys() - {"languages"}, exclude_unset=True)
+        merged.ai = merged.ai.model_copy(update=kept)
 
     target, incoming = merged.sources, new_config.sources
     _append_new(target.github, incoming.github, _gh_key)

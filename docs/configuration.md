@@ -39,6 +39,8 @@ cp data/config.example.json /etc/horizon/config.json
 uv run horizon-wizard
 ```
 
+If you merge into an existing config and choose a provider it already uses, your `temperature`, `max_tokens`, `throttle_sec`, and concurrency values stay. Everything else in `ai` comes from your answers.
+
 | Option | Default | Description |
 |--------|---------|-------------|
 | `-d`, `--data-dir PATH` | `data` | Path to the data directory |
