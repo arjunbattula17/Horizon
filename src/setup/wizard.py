@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -145,7 +146,7 @@ def configure_ai() -> Optional[AIConfig]:
         default="zh,en",
         console=console,
     )
-    lang_list = [l.strip() for l in languages.split(",") if l.strip()]
+    lang_list = [l.strip() for l in re.split("[,，]", languages) if l.strip()]
 
     return AIConfig(
         provider=provider_enum,
@@ -239,7 +240,7 @@ def select_sources(
     toggle_input = Prompt.ask("Toggle", default="", console=console).strip()
 
     if toggle_input:
-        for num_str in toggle_input.split():
+        for num_str in re.split(r"[,，\s]+", toggle_input):
             try:
                 idx = int(num_str) - 1
                 if 0 <= idx < len(enabled):

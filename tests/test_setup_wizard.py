@@ -70,6 +70,16 @@ def test_configure_ai_allows_ollama_without_api_key(monkeypatch):
     assert prompt_consoles == [wizard.console] * 5
 
 
+@pytest.mark.parametrize("languages", ["zh, en", "zh，en"])
+def test_configure_ai_splits_languages_at_commas(monkeypatch, languages):
+    monkeypatch.setattr(wizard.console, "print", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        wizard.Prompt, "ask", lambda text, default=None, **kwargs: languages if "languages" in text else default
+    )
+
+    assert wizard.configure_ai().languages == ["zh", "en"]
+
+
 @pytest.mark.parametrize("endpoint, warned", [("https://example.openai.azure.com", False), ("", True)])
 def test_configure_ai_saves_a_usable_azure_config(monkeypatch, endpoint, warned):
     answers = {"AI provider": "azure", "Model name": "my-deployment", "Azure API version": "2025-01-01-preview"}
@@ -123,6 +133,15 @@ def test_brackets_in_recommended_sources_are_printed_as_text(monkeypatch):
     output = console.export_text()
     for text in ("[/t]", "Docs for the [/app] router [p]", "[/o]"):
         assert text in output
+
+
+@pytest.mark.parametrize("numbers", ["1 3", "1, 3", "1，3"])
+def test_select_sources_switches_off_the_entered_numbers(monkeypatch, numbers):
+    monkeypatch.setattr(wizard.console, "print", lambda *args, **kwargs: None)
+    monkeypatch.setattr(wizard.Prompt, "ask", lambda *args, **kwargs: numbers)
+    sources = [{"type": "rss", "description": name} for name in ("A", "B", "C")]
+
+    assert wizard.select_sources(sources, []) == [sources[1]]
 
 
 def test_build_config_hackernews_follows_selection_and_count():
