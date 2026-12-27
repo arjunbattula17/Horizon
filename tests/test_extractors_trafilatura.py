@@ -74,11 +74,19 @@ def test_returns_none_when_trafilatura_returns_empty():
     assert asyncio.run(run()) is None
 
 
-def test_returns_none_on_http_error():
+@pytest.mark.parametrize(
+    ("url", "status", "headers"),
+    [
+        (URL, 404, None),
+        (URL, 302, {"Location": "https://xn--i-7iq.ws/"}),
+        ("https://i❤.ws/", 200, None),
+    ],
+)
+def test_returns_none_when_fetch_fails(url, status, headers):
     async def run():
-        async with _client(status=404) as client:
+        async with _client(status=status, headers=headers) as client:
             with _public_dns(), patch.dict(sys.modules, {"trafilatura": _trafilatura_mock("text")}):
-                return await _extractor().extract(URL, client)
+                return await _extractor().extract(url, client)
 
     assert asyncio.run(run()) is None
 

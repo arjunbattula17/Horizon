@@ -12,8 +12,6 @@ from .base import BaseExtractor
 from ..models import TrafilaturaExtractorConfig
 from ..common.url_security import (
     DEFAULT_MAX_ARTICLE_BYTES,
-    ResponseTooLargeError,
-    UnsafeURLError,
     safe_request,
 )
 
@@ -82,7 +80,7 @@ class TrafilaturaExtractor(BaseExtractor):
                 max_bytes=MAX_ARTICLE_BYTES,
             )
             response.raise_for_status()
-        except (httpx.HTTPError, UnsafeURLError, ResponseTooLargeError) as e:
+        except (httpx.HTTPError, httpx.InvalidURL, ValueError) as e:
             logger.warning("Failed to fetch article %s: %s", url, e)
             return None
 
