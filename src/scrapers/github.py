@@ -248,7 +248,8 @@ class GitHubScraper(BaseScraper):
                 content = ""
         elif event_type == "CreateEvent":
             ref_type = event["payload"].get("ref_type", "repository")
-            title = f"{username} created {ref_type} in {repo_name}"
+            ref = event["payload"].get("ref")
+            title = f"{username} created {ref_type}" + (f" {ref}" if ref else "") + f" in {repo_name}"
             content = event["payload"].get("description", "")
         elif event_type == "ReleaseEvent":
             release = event["payload"].get("release", {})

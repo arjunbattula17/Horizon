@@ -60,6 +60,20 @@ def test_push_event_with_commits_keeps_count_and_messages():
     assert str(item.url) == "https://github.com/torvalds/linux"
 
 
+@pytest.mark.parametrize(
+    ("ref_type", "ref", "title"),
+    [
+        ("tag", "v7.1", "torvalds created tag v7.1 in torvalds/linux"),
+        ("branch", "feature-x", "torvalds created branch feature-x in torvalds/linux"),
+        ("repository", None, "torvalds created repository in torvalds/linux"),
+    ],
+)
+def test_create_event_names_the_new_tag_or_branch(ref_type, ref, title):
+    event = {**_push_event({"ref": ref, "ref_type": ref_type}), "type": "CreateEvent"}
+    [item] = _fetch_events([event]).items
+    assert item.title == title
+
+
 def test_user_events_include_following_pages_within_window():
     # Page 1 contains irrelevant events; a tracked event on page 2 is still recent.
     # A repeated ID can occur when new events arrive between page requests.
