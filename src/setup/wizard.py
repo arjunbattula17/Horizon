@@ -506,11 +506,15 @@ def main():
             console.print("[dim]Asking AI for recommendations...[/dim]")
             from .ai_recommend import get_ai_recommendations_sync
 
-            ai_sources = get_ai_recommendations_sync(ai_config, interests, preset_sources)
-            if ai_sources:
-                console.print(f"[green]AI recommended {len(ai_sources)} additional sources[/green]")
+            try:
+                ai_sources = get_ai_recommendations_sync(ai_config, interests, preset_sources)
+            except Exception as exc:
+                console.print(f"AI recommendations failed: {exc}", style="yellow", markup=False)
             else:
-                console.print("[yellow]AI returned no additional recommendations.[/yellow]")
+                if ai_sources:
+                    console.print(f"[green]AI recommended {len(ai_sources)} additional sources[/green]")
+                else:
+                    console.print("[yellow]AI returned no additional recommendations.[/yellow]")
     else:
         console.print(
             f"\nSkipping AI recommendations ({ai_config.api_key_env} not set)", style="dim", markup=False

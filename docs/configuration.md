@@ -45,6 +45,8 @@ uv run horizon-wizard
 | `-c`, `--config PATH` | `<data-dir>/config.json` | Path to config file |
 | `-l`, `--log-level LEVEL` | `WARNING` | Logging level (DEBUG/INFO/WARNING/ERROR/CRITICAL) |
 
+If the AI request fails, the wizard shows the error and continues with the preset sources.
+
 ## Terminal Icons
 
 The `display.icon_style` setting controls icons printed to the terminal:

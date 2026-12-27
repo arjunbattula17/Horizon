@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from dotenv import load_dotenv
@@ -10,7 +10,7 @@ from rich.console import Console
 
 from src.ai.client import create_ai_client
 from src.models import AIConfig, AIProvider, Config
-from src.setup import wizard
+from src.setup import ai_recommend, wizard
 
 
 class _StopWizard(Exception):
@@ -394,6 +394,27 @@ def test_log_level_flag_is_forwarded_to_configure_logging(monkeypatch):
         wizard.main()
 
     assert logging_calls == ["DEBUG"]
+
+
+@pytest.mark.parametrize("create_client", [
+    Mock(side_effect=ValueError("No connection")),
+    Mock(return_value=Mock(complete=AsyncMock(side_effect=RuntimeError("No connection")))),
+])
+def test_wizard_shows_why_ai_recommendations_failed(monkeypatch, create_client):
+    _prepare_main(monkeypatch, [])
+    _mock_empty_storage(monkeypatch)
+    console = Console(record=True, width=120)
+    monkeypatch.setattr(wizard, "console", console)
+    monkeypatch.setattr(wizard, "load_presets", lambda **kwargs: {"domains": []})
+    monkeypatch.setattr(wizard.Confirm, "ask", lambda *args, **kwargs: True)
+    monkeypatch.setattr(ai_recommend, "create_ai_client", create_client)
+    monkeypatch.setattr("sys.argv", ["horizon-wizard"])
+
+    wizard.main()
+
+    output = console.export_text()
+    assert "No connection" in output
+    assert "AI returned no" not in output
 
 
 @pytest.mark.parametrize(
