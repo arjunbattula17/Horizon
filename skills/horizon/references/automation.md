@@ -9,7 +9,7 @@
 3. Schedule the existing CLI, with absolute paths and a stable working directory:
 
    ```bash
-   /absolute/path/to/uv run --directory /absolute/Horizon --no-sync horizon --hours 24
+   /absolute/path/to/uv run --directory /absolute/Horizon --no-sync horizon
    ```
 
    Install/update dependencies with `uv sync` before using `--no-sync`. Add
@@ -82,7 +82,7 @@ Docker Compose is a one-shot execution target, not a scheduler. Run it from the
 host scheduler with the correct project directory:
 
 ```bash
-docker compose --project-directory /absolute/Horizon run --rm horizon --hours 24
+docker compose --project-directory /absolute/Horizon run --rm horizon
 ```
 
 Inspect `docker-compose.yml` and `Dockerfile` for mounts, runtime user, and extras.

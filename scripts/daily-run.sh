@@ -42,10 +42,10 @@ uv sync --locked --quiet
 # on at shutdown), so the hard run limit relies on an outer `timeout` command.
 if command -v timeout >/dev/null 2>&1; then
     timeout --signal=TERM --kill-after=60s "${RUN_TIMEOUT_SEC}s" \
-        uv run --locked horizon --hours 24
+        uv run --locked horizon
 else
     echo "$LOG_PREFIX WARNING: timeout command unavailable; running without an outer timeout." >&2
-    uv run --locked horizon --hours 24
+    uv run --locked horizon
 fi
 
 # 4. Deploy docs to gh-pages

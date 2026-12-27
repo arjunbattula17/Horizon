@@ -185,7 +185,7 @@ uv run horizon [OPTIONS]
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `--hours N` | `24` | Fetch from last N hours |
+| `--hours N` | `collection.time_window_hours` | Fetch from last N hours |
 | `-d`, `--data-dir PATH` | `data` | State directory (summaries, subscribers, and default `<data-dir>/config.json`) |
 | `-c`, `--config PATH` | `<data-dir>/config.json` | Config file path (without changing the state directory) |
 | `-l`, `--log-level LEVEL` | `WARNING` | Logging level (`DEBUG`/`INFO`/`WARNING`/`ERROR`/`CRITICAL`) |
