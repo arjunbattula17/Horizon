@@ -338,6 +338,7 @@ Users and keyword queries are fetched independently, so one failing handle or qu
 - `min_likes` — minimum like count
 - `exclude_replies` / `exclude_reposts` — author-feed filters (defaults: `true`)
 - `lang` / `sort` — keyword-search language and `"latest"` / `"top"` ordering
+- `category` — optional tag for balanced digest grouping; set per user or query
 
 **Extracted data**: canonical `https://bsky.app/profile/{handle}/post/{rkey}` URL, a concise title from the first line or sentence (or an external embed title), post text plus external embed title/description/URI and quoted post text in `content`, and metadata for `handle`, `display_name`, `likes`, `reposts`, `replies`, `external_url`, and `query` when the item came from keyword search.
 

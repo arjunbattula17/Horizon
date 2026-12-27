@@ -476,6 +476,7 @@ class BlueskyUserConfig(BaseModel):
     min_likes: int = 0
     exclude_replies: bool = True
     exclude_reposts: bool = True
+    category: Optional[str] = None
     profile: ProfileRoute = None
 
     @field_validator("handle")
@@ -493,6 +494,7 @@ class BlueskyKeywordConfig(BaseModel):
     min_likes: int = 0
     lang: Optional[str] = None
     sort: Literal["latest", "top"] = "latest"
+    category: Optional[str] = None
     profile: ProfileRoute = None
 
 

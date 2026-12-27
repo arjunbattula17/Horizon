@@ -58,9 +58,9 @@ def test_author_feed_and_keyword_search():
 
     result = fetch(
         handler,
-        users=[USER],
+        users=[dict(USER, category="social")],
         profile="tech-news",
-        keywords=[dict(SEARCH, sort="top", lang="en", fetch_limit=12)],
+        keywords=[dict(SEARCH, sort="top", lang="en", fetch_limit=12, category="oss")],
     )
     assert result.status == "success"
     author, search = result.items
@@ -77,6 +77,7 @@ def test_author_feed_and_keyword_search():
         "likes": 10,
         "reposts": 2,
         "replies": 1,
+        "category": "social",
     }
     assert sub_source_label(author) == "@jay.bsky.social"
     assert requests["searchPosts"].host == "api.bsky.app"
@@ -89,6 +90,7 @@ def test_author_feed_and_keyword_search():
     }
     assert sub_source_label(search) == "search:open source"
     assert search.profile == "tech-news"
+    assert search.metadata["category"] == "oss"
 
 
 @pytest.mark.parametrize("include", [False, True])
