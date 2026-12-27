@@ -21,6 +21,19 @@ API_BASE_URL = os.environ.get(
 )
 PRESETS_ENDPOINT = f"{API_BASE_URL}/api/presets"
 REQUEST_TIMEOUT = 10  # seconds
+_TERMS_IN_ORDINARY_WORDS = {
+    "api": r"\bapi|apis?\b",
+    "aws": r"\baws",
+    "cli": r"clis?\b",
+    "defi": r"\bdefi\b",
+    "git": r"\bgit|(?<!di|le)git\b",
+    "ios": r"\bios",
+    "iot": r"\b[ai]?iot",
+    "llm": r"\bllm|llms?\b",
+    "rest": r"\brest(?:ful|api)?s?\b",
+    "rust": r"\brust",
+    "vue": r"\bvue",
+}
 
 
 def _matches_input_term(term: str, tokens: set, input_lower: str) -> bool:
@@ -28,6 +41,8 @@ def _matches_input_term(term: str, tokens: set, input_lower: str) -> bool:
     normalized = term.lower()
     if normalized in tokens:
         return True
+    if pattern := _TERMS_IN_ORDINARY_WORDS.get(normalized):
+        return re.search(pattern, input_lower.replace("_", " "), re.ASCII) is not None
     if normalized.isascii() and normalized.isalpha() and len(normalized) <= 2:
         return re.search(
             rf"(?<![a-z0-9]){re.escape(normalized)}(?![a-z0-9])",
