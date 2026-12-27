@@ -133,7 +133,7 @@ class BlueskyScraper(BaseScraper):
         author = post.get("author") if isinstance(post.get("author"), dict) else {}
         handle = str(author.get("handle") or "").strip().lstrip("@")
         display_name = str(author.get("displayName") or "").strip() or None
-        if not handle:
+        if handle in ("", "handle.invalid"):
             handle = str(author.get("did") or "unknown").strip() or "unknown"
 
         raw_text = str(record.get("text") or "").strip()

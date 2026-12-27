@@ -54,7 +54,8 @@ def test_author_feed_and_keyword_search():
         requests[method] = request.url
         if method == "getAuthorFeed":
             return httpx.Response(200, json=feed(post("abc", "First line\nDetails")))
-        return httpx.Response(200, json={"posts": [post("hit")]})
+        hit = post("hit", author={"handle": "handle.invalid", "did": "did:plc:jay"})
+        return httpx.Response(200, json={"posts": [hit]})
 
     result = fetch(
         handler,
@@ -87,6 +88,7 @@ def test_author_feed_and_keyword_search():
         "lang": "en",
         "since": "2026-12-25T12:00:00.000Z",
     }
+    assert str(search.url) == "https://bsky.app/profile/did:plc:jay/post/hit"
     assert sub_source_label(search) == "search:open source"
     assert search.profile == "tech-news"
 
