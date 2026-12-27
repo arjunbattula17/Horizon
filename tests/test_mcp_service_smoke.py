@@ -95,12 +95,19 @@ def test_validate_config_smoke(tmp_path: Path) -> None:
 def test_validate_config_checks_model_list_keys(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("HZ_TEST_FIRST", "configured")
     monkeypatch.delenv("HZ_TEST_BACKUP", raising=False)
+    monkeypatch.delenv("HZ_TEST_ENDPOINT", raising=False)
+    monkeypatch.delenv("HZ_TEST_APIFY", raising=False)
     models = [
         {"provider": "openai", "model": "primary", "api_key_env": "HZ_TEST_FIRST"},
         {"provider": "openai", "model": "backup", "api_key_env": "HZ_TEST_BACKUP"},
+        {
+            "provider": "azure", "model": "deployment", "api_key_env": "HZ_TEST_FIRST",
+            "azure_endpoint_env": "HZ_TEST_ENDPOINT", "api_version": "2024-10-21",
+        },
     ]
     path = tmp_path / "config.json"
-    path.write_text(json.dumps({"ai": {"models": models}, "sources": {}}))
+    twitter = {"users": ["karpathy"], "apify_token_env": "HZ_TEST_APIFY"}
+    path.write_text(json.dumps({"ai": {"models": models}, "sources": {"twitter": twitter}}))
     service = HorizonPipelineService(runs_root=tmp_path / "mcp-runs")
     result = asyncio.run(service.validate_config(
         horizon_path=str(Path(__file__).resolve().parents[1]),
@@ -108,7 +115,7 @@ def test_validate_config_checks_model_list_keys(tmp_path: Path, monkeypatch) -> 
         check_env=True,
     ))
     assert result["ai"]["model"] == "primary"
-    assert result["missing_env"] == ["HZ_TEST_BACKUP"]
+    assert result["missing_env"] == ["HZ_TEST_BACKUP", "HZ_TEST_ENDPOINT", "HZ_TEST_APIFY"]
 
 
 @pytest.mark.parametrize("overrides", [

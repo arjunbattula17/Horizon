@@ -262,9 +262,18 @@ class HorizonPipelineService:
                     continue
                 if key not in missing_env and not os.getenv(key):
                     missing_env.append(key)
+                if model.provider == AIProvider.AZURE and model.azure_endpoint_env:
+                    endpoint = model.azure_endpoint_env
+                    if endpoint not in missing_env and not os.getenv(endpoint):
+                        missing_env.append(endpoint)
 
             if "github" in enabled_sources and not os.getenv("GITHUB_TOKEN"):
                 warnings.append("GITHUB_TOKEN is not set; GitHub fetching may hit strict rate limits.")
+
+            if "twitter" in enabled_sources and ctx.config.sources.twitter.mode == "apify":
+                token_key = ctx.config.sources.twitter.apify_token_env
+                if not os.getenv(token_key):
+                    missing_env.append(token_key)
 
             if ctx.config.email and ctx.config.email.enabled:
                 pwd_key = ctx.config.email.password_env
