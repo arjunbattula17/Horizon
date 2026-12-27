@@ -7,7 +7,7 @@ import pytest
 from rich.console import Console
 
 from src import main as main_module
-from src.services import webhook_cli
+from src.services import webhook_cli, wechat_cli
 from src.storage.manager import ConfigError
 
 
@@ -77,6 +77,16 @@ def test_fatal_error_preserves_literal_markup(monkeypatch, capsys):
         main_module.main()
     assert exc.value.code == 1
     assert "Fatal error: bad [name]" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("module, args", [(main_module, []), (webhook_cli, []), (wechat_cli, ["status"])])
+def test_interrupt_does_not_look_like_success(monkeypatch, module, args):
+    monkeypatch.setattr(module, "configure_logging", Mock())
+    monkeypatch.setattr(module, "load_dotenv", Mock(side_effect=KeyboardInterrupt))
+    monkeypatch.setattr("sys.argv", ["horizon", *args])
+    with pytest.raises(SystemExit) as exc:
+        module.main()
+    assert exc.value.code == 130
 
 
 @pytest.mark.parametrize("has_example", [False, True])
