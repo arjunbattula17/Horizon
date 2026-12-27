@@ -254,3 +254,14 @@ def test_damaged_utf8_page_loses_only_the_damaged_character():
     assert text is not None
     assert sentence in text
     assert text.count("\ufffd") == 1
+
+
+def test_leaves_out_reader_comments():
+    page = _page("utf-8", "The new open model runs on a laptop.")
+    comments = '<div id="comments"><ol class="comment-list"><li><p>I do not believe it.</p></li></ol></div>'
+    page_with_comments = page.replace("</body>", f"{comments}</body>")
+
+    text = _extract_page(page.encode(), "text/html")
+
+    assert text
+    assert _extract_page(page_with_comments.encode(), "text/html") == text

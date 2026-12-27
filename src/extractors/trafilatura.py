@@ -89,6 +89,7 @@ class TrafilaturaExtractor(BaseExtractor):
         def decode_and_extract():
             return trafilatura.extract(
                 _decode_page(response),
+                include_comments=False,
                 favor_precision=self._config.favor_precision,
                 favor_recall=self._config.favor_recall,
             )
