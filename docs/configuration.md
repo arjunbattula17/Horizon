@@ -110,8 +110,8 @@ automatic matching cannot select a profile:
   `true`. Unknown profile IDs are rejected when Horizon starts.
 
 Each profile owns its matching, analysis, and enrichment behavior. Runtime
-filtering preferences stay in the main JSON configuration. See [Processing
-Profiles](profiles.md) for the file layout, complete schema, source routing
+filtering preferences stay in the main JSON configuration. See
+[Processing Profiles](profiles.md) for the file layout, complete schema, source routing
 rules, and block tool permissions.
 
 ## AI Providers
@@ -816,8 +816,8 @@ OSS Insight [shut down on December 4, 2026](https://ossinsight.io/blog/ossinsigh
 
 Score filtering is configured under `processing.profile_settings` in the runtime
 configuration. Each profile can use a different `threshold`; set it to `null` or
-omit that profile's settings to disable score filtering. See [Processing
-Profiles](profiles.md#filtering) and [Scoring](scoring.md).
+omit that profile's settings to disable score filtering. See
+[Processing Profiles](profiles.md#filtering) and [Scoring](scoring.md).
 
 The runtime `collection` section controls the fetch window and contains only
 `time_window_hours`:
@@ -1311,7 +1311,7 @@ docker compose run --rm --entrypoint uv horizon run horizon-wechat test --lang z
 
 ## Static Site
 
-Horizon writes generated summaries to `data/summaries/` (or `<data-dir>/summaries/` when `--data-dir` is set) and copies publishable Markdown into `docs/` for the GitHub Pages site. The repository includes a disabled daily workflow template at [`.github/workflows/daily-summary.yml.disabled`](../.github/workflows/daily-summary.yml.disabled). Configure it for your deployment and rename it to `daily-summary.yml` to enable scheduled generation.
+Horizon writes generated summaries to `data/summaries/` (or `<data-dir>/summaries/` when `--data-dir` is set) and copies publishable Markdown into `docs/` for the GitHub Pages site. The repository includes a disabled daily workflow template at [`.github/workflows/daily-summary.yml.disabled`](https://github.com/Thysrael/Horizon/blob/main/.github/workflows/daily-summary.yml.disabled). Configure it for your deployment and rename it to `daily-summary.yml` to enable scheduled generation.
 
 To use GitHub Pages, enable Pages for the repository and run the scheduled workflow or trigger it manually. The generated site is built from the `docs/` directory.
 
@@ -1325,4 +1325,4 @@ uv run horizon-mcp
 
 Available tools include `hz_validate_config`, `hz_fetch_items`, `hz_score_items`, `hz_filter_items`, `hz_enrich_items`, `hz_generate_summary`, and `hz_run_pipeline`.
 
-See [`src/mcp/README.md`](../src/mcp/README.md) for the full tool reference and [`src/mcp/integration.md`](../src/mcp/integration.md) for client setup.
+See [`src/mcp/README.md`](https://github.com/Thysrael/Horizon/blob/main/src/mcp/README.md) for the full tool reference and [`src/mcp/integration.md`](https://github.com/Thysrael/Horizon/blob/main/src/mcp/integration.md) for client setup.
