@@ -99,7 +99,9 @@ def test_removes_only_common_tracking_parameters() -> None:
 def test_merge_preserves_richest_content_and_combines_metadata(score) -> None:
     url = "https://example.com/story"
     hn = item("short", url, source_type=SourceType.HACKERNEWS, content="short",
-              metadata={"score": 123, "category": "tech", "descendants": 20})
+              metadata={"score": 123, "category": "tech", "descendants": 20, "channel": "news",
+                        "domain": "example.com", "feed_name": "Blog", "gn_query": "AI", "repo": "a/b",
+                        "source_name": "Reuters", "subreddit": "python", "upvote_ratio": 0.9, "watchlist": "AI"})
     reddit = item("rich", url, source_type=SourceType.REDDIT, content="the richer primary content",
                   metadata={"score": score, "category": None, "comments": 4})
     for pair in ([hn, reddit], [reddit, hn]):

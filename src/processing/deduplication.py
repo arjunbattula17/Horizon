@@ -26,6 +26,18 @@ _TRACKING_QUERY_PARAMETERS = {
     "twclid",
     "vero_id",
 }
+_SOURCE_SPECIFIC_METADATA = {
+    "channel",
+    "domain",
+    "feed_name",
+    "gn_query",
+    "repo",
+    "score",
+    "source_name",
+    "subreddit",
+    "upvote_ratio",
+    "watchlist",
+}
 
 
 def deduplication_url_key(url: str) -> tuple[str, str, str, str, int | None, str, str]:
@@ -98,8 +110,8 @@ def merge_cross_source_duplicates(items: list[ContentItem]) -> list[ContentItem]
             if item is primary:
                 continue
             for key, value in item.metadata.items():
-                # A score on one platform says nothing about votes on another.
-                if key == "score" and item.source_type != primary.source_type:
+                # Scores and source names only describe the platform they came from.
+                if key in _SOURCE_SPECIFIC_METADATA and item.source_type != primary.source_type:
                     continue
                 if primary.metadata.get(key) is None:
                     primary.metadata[key] = value
