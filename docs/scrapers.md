@@ -149,7 +149,7 @@ Anonymous access is best-effort. Subreddit listings try HTML, then JSON, then RS
 - `GET /r/{subreddit}/comments/{post_id}.json` — post comments fallback
 - `GET /r/{subreddit}/{sort}/.rss` — subreddit posts fallback when JSON is blocked
 
-Subreddits and users are fetched sequentially. Comments are sorted by score, limited to the configured count, and exclude moderator-distinguished comments. Self-text is stored in `content` and truncated at 1500 chars. Each selected comment is stored in `comments` as a `Comment` with author, text, score and `source_type=reddit`, and is truncated at 500 chars. Comments fetched through the RSS fallback use the same structure.
+Subreddits and users are fetched sequentially. Comments are sorted by score, limited to the configured count, and exclude replies and moderator-distinguished comments. Self-text is stored in `content` and truncated at 1500 chars. Each selected comment is stored in `comments` as a `Comment` with author, text, score and `source_type=reddit`, and is truncated at 500 chars. Comments fetched through the RSS fallback use the same structure.
 
 **Config** (`sources.reddit`):
 

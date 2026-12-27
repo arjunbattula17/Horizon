@@ -518,6 +518,7 @@ def test_rss_fallback_fetches_comments_best_effort(mode):
         requests.append(request)
         if "/comments/" in request.url.path:
             assert request.url.params["limit"] == "1"
+            assert request.url.params["depth"] == "1"
             assert request.url.params["sort"] == "top"
             if mode == "cancelled":
                 raise asyncio.CancelledError()

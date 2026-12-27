@@ -504,7 +504,7 @@ class RedditScraper(BaseScraper):
         self, subreddit: str, post_id: str, fetch_limit: int
     ) -> List[dict]:
         url = f"{OLD_REDDIT_BASE}/r/{subreddit}/comments/{post_id}/"
-        params = {"limit": fetch_limit, "sort": "top"}
+        params = {"limit": fetch_limit, "depth": 1, "sort": "top"}
 
         try:
             response = await self.client.get(
