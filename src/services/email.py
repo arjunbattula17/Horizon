@@ -11,7 +11,7 @@ import ssl
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.policy import default
-from email.utils import formataddr, parseaddr
+from email.utils import formataddr, formatdate, make_msgid, parseaddr
 from typing import List
 
 try:
@@ -289,6 +289,10 @@ class EmailManager:
                         (self.config.sender_name, self.config.email_address)
                     )
                     msg["To"] = subscriber
+                    msg["Date"] = formatdate(localtime=True)
+                    msg["Message-ID"] = make_msgid(
+                        domain=self.config.email_address.rpartition("@")[2]
+                    )
 
                     text_part = MIMEText(cleaned_summary, "plain")
                     html_part = MIMEText(html_body, "html")
@@ -321,6 +325,10 @@ class EmailManager:
                     (self.config.sender_name, self.config.email_address)
                 )
                 msg["To"] = to_email
+                msg["Date"] = formatdate(localtime=True)
+                msg["Message-ID"] = make_msgid(
+                    domain=self.config.email_address.rpartition("@")[2]
+                )
 
                 server.send_message(msg)
         except Exception as e:

@@ -590,6 +590,8 @@ def test_from_header_keeps_sender_name_and_address_apart(monkeypatch, sender_nam
         assert [(a.display_name, a.addr_spec) for a in sent["From"].addresses] == [
             (sender_name, "noreply@example.com")
         ]
+        assert sent["Date"].datetime
+        assert sent["Message-ID"].endswith("@example.com>")
 
 
 @pytest.mark.parametrize("keyword", ["SUBSCRIBE", "UNSUBSCRIBE"])
