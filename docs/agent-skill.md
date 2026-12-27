@@ -112,6 +112,7 @@ uv run python skills/horizon/scripts/horizon_ops.py validate_config --params '{"
 
 Use `--params-file` for JSON parameters when shell quoting is inconvenient.
 `--describe` reads current service parameters without executing the operation.
+The helper prints UTF-8 JSON on every platform, including Windows.
 `ok: true` means the call returned; inspect native results for missing environment
 variables and partial failures. See the skill's pipeline reference for details.
 

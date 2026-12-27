@@ -125,17 +125,17 @@ def test_filter_recovers_run_config_and_invalidates_only_downstream(tmp_path, co
 def test_read_stage_from_copied_helper_needs_no_active_config(tmp_path):
     store = RunStore(tmp_path / "runs")
     run_id = store.create_run()
-    store.save_items(run_id, "raw", [{"id": "one"}, {"id": "two"}])
+    store.save_items(run_id, "raw", [{"id": "one", "title": "⭐"}, {"id": "two"}])
     params = tmp_path / "parameters.json"
     params.write_text(json.dumps({"run_id": run_id, "stage": "raw", "max_items": 1}), encoding="utf-8")
     completed = subprocess.run(
         [sys.executable, str(SCRIPT), "get_run_stage", "--runs-root", str(store.root),
          "--params-file", str(params)],
-        cwd=tmp_path, env={**os.environ, "HORIZON_PATH": str(ROOT)},
-        capture_output=True, text=True, check=True,
+        cwd=tmp_path, env={**os.environ, "HORIZON_PATH": str(ROOT), "PYTHONIOENCODING": "cp1252"},
+        capture_output=True, encoding="utf-8", check=True,
     )
     data = json.loads(completed.stdout)["data"]
-    assert data == {"run_id": run_id, "stage": "raw", "count": 2, "items": [{"id": "one"}], "truncated": True}
+    assert data == {"run_id": run_id, "stage": "raw", "count": 2, "items": [{"id": "one", "title": "⭐"}], "truncated": True}
 
 
 def test_native_partial_result_and_stdout_are_preserved(tmp_path, monkeypatch, capsys):

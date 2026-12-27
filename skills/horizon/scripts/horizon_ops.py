@@ -105,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         result = {"ok": True, "operation": args.operation, "data": data}
     except Exception as exc:
         result = {"ok": False, "operation": args.operation, "error": error_result(exc)}
+    sys.stdout.reconfigure(encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     # Like MCP, successful dispatch does not imply business-level success.
     # Consumers must inspect missing_env, fetch_status, enrichment status, etc.
