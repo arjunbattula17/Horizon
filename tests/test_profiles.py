@@ -115,6 +115,25 @@ def test_rejects_runtime_filter_settings_in_profile(tmp_path):
         ProfileRegistry.load(tmp_path, "invalid")
 
 
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("profile.json", b"{"),
+        ("profile.json", "Café".encode("latin-1")),
+        ("enrichment.md", "Café".encode("latin-1")),
+    ],
+)
+def test_names_profile_file_that_cannot_be_read(tmp_path, name, content):
+    source_profiles = Path(__file__).resolve().parents[1] / "profiles"
+    shutil.copytree(source_profiles / "tech-news", tmp_path / "tech-news")
+    path = tmp_path / "tech-news" / name
+    path.write_bytes(content)
+
+    with pytest.raises(ValueError) as exc_info:
+        ProfileRegistry.load(tmp_path, "tech-news")
+    assert str(path) in str(exc_info.value)
+
+
 @pytest.mark.parametrize("threshold", [-0.1, 10.1])
 def test_rejects_profile_threshold_outside_score_range(threshold):
     with pytest.raises(ValidationError):

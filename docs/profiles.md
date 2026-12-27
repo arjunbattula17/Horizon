@@ -191,7 +191,8 @@ default; set `optional` to `true` when they may be omitted.
 | `primary` | Render this required block directly below the item title without a block heading. At most one block may be primary. Defaults to `false`. |
 
 Prompt paths cannot escape their profile directory. Unknown fields are rejected
-in profile JSON.
+in profile JSON. If `profile.json` has a syntax error or a missing, unknown or
+mistyped field, or a profile file is not UTF-8, Horizon stops and names the file.
 
 ## Source Routing
 

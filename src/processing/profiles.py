@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 if TYPE_CHECKING:
     from ..models import Config, DigestConfig
@@ -115,9 +115,12 @@ class ProfileRegistry:
                 root = BUILTIN_PROFILES_DIR
         profiles: dict[str, LoadedProfile] = {}
         for config_path in sorted(root.glob("*/profile.json")):
-            definition = ProfileDefinition.model_validate_json(
-                config_path.read_text(encoding="utf-8")
-            )
+            try:
+                definition = ProfileDefinition.model_validate_json(
+                    config_path.read_text(encoding="utf-8")
+                )
+            except (ValidationError, UnicodeError) as exc:
+                raise ValueError(f"Invalid profile {config_path}: {exc}") from exc
             if definition.id in profiles:
                 raise ValueError(f"Duplicate profile ID: {definition.id}")
             profile_dir = config_path.parent.resolve()
@@ -138,7 +141,10 @@ class ProfileRegistry:
         path = (profile_dir / relative_path).resolve()
         if not path.is_relative_to(profile_dir):
             raise ValueError(f"Prompt path escapes profile directory: {relative_path}")
-        return path.read_text(encoding="utf-8").strip()
+        try:
+            return path.read_text(encoding="utf-8").strip()
+        except UnicodeError as exc:
+            raise ValueError(f"Invalid profile {path}: {exc}") from exc
 
     def get(self, profile_id: str) -> LoadedProfile:
         try:
