@@ -151,10 +151,10 @@ def test_playwright_parse_tweet_propagates_profile():
 
 
 def test_metadata_keys_aligned_for_analyzer(monkeypatch):
-    """Analyzer reads favorite_count/retweet_count/reply_count — verify they are set."""
+    """Analyzer reads favorite_count/retweet_count/reply_count/view_count — verify they are set."""
     monkeypatch.setenv("APIFY_TOKEN", "test_token")
     since = datetime.now(timezone.utc) - timedelta(hours=1)
-    tweets = [_tweet("42", **{"favorite_count": 99, "retweet_count": 7, "reply_count": 3})]
+    tweets = [_tweet("42", **{"favorite_count": 99, "retweet_count": 7, "reply_count": 3, "view_count": 12345})]
 
     def handler(request: httpx.Request) -> httpx.Response:
         if "/runs" in request.url.path and request.method == "POST":
@@ -175,6 +175,7 @@ def test_metadata_keys_aligned_for_analyzer(monkeypatch):
     assert meta["favorite_count"] == 99
     assert meta["retweet_count"] == 7
     assert meta["reply_count"] == 3
+    assert meta["view_count"] == 12345
     assert meta["tweet_id"] == "42"
     assert "conversation_id" in meta
 

@@ -9,10 +9,9 @@ import pytest
 import src.ai.analyzer as analyzer_module
 from src.ai.analyzer import ContentAnalyzer
 from src.ai.prompting.analysis import analysis_system_prompt
-from src.models import Comment, ContentArtifact, ContentItem, SourceType, TwitterConfig
+from src.models import Comment, ContentArtifact, ContentItem, SourceType
 from src.processing import ProfileRegistry
 from src.processing.content import render_comments
-from src.scrapers.twitter import TwitterScraper
 
 
 PROFILES = ProfileRegistry.load(
@@ -176,41 +175,20 @@ def test_analyze_item_accepts_valid_result():
     assert item.processing.analysis.tags == ["ai", "research"]
 
 
-def test_analyze_item_includes_twitter_view_count_in_prompt():
-    requests = []
+@pytest.mark.parametrize(
+    ("metadata", "engagement"),
+    [
+        ({"favorite_count": 10, "view_count": 12345}, "10 likes, 12345 views"),
+        ({"likes": 10, "reposts": 3, "replies": 2}, "10 likes, 3 reposts, 2 replies"),
+        ({"favourites": 10, "reblogs": 3, "replies": 2}, "10 favourites, 3 reblogs, 2 replies"),
+        ({"descendants": 812}, "812 comments"),
+    ],
+)
+def test_analysis_prompt_includes_engagement(metadata, engagement):
+    item = _make_item("rss:test:engagement")
+    item.metadata = metadata
 
-    async def complete(**kwargs):
-        requests.append(kwargs)
-        return json.dumps(
-            {
-                "score": 8,
-                "reason": "Relevant",
-                "summary": "A useful update",
-                "tags": [],
-            }
-        )
-
-    scraper = TwitterScraper(TwitterConfig(profile="tech-news"), http_client=None)
-    item = scraper._parse_item(
-        {
-            "id_str": "123456",
-            "created_at": "2026-04-26T12:00:00+00:00",
-            "full_text": "A useful update",
-            "user": {"screen_name": "example_user"},
-            "favorite_count": 10,
-            "view_count": 12345,
-        },
-        since=datetime(2026, 4, 26, tzinfo=timezone.utc),
-    )
-    assert item is not None
-    assert item.metadata["view_count"] == 12345
-
-    asyncio.run(
-        ContentAnalyzer(SimpleNamespace(complete=complete), PROFILES)._analyze_item(item)
-    )
-
-    assert len(requests) == 1
-    assert "Engagement: 10 likes, 12345 views" in requests[0]["user"]
+    assert _capture_analysis_prompt(item).endswith(f"\nEngagement: {engagement}")
 
 
 def test_reanalysis_clears_stale_artifacts():

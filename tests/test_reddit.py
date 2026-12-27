@@ -249,7 +249,7 @@ def test_reddit_listing_uses_old_reddit_first():
     assert items[0].content == "old body"
     assert items[0].author == "old_author"
     assert items[0].metadata["score"] == 42
-    assert items[0].metadata["num_comments"] == 7
+    assert items[0].metadata["descendants"] == 7
     assert items[0].profile == "subreddit-profile"
 
 
@@ -550,7 +550,7 @@ def test_rss_fallback_fetches_comments_best_effort(mode):
     item = result.items[0]
     assert item.content == "RSS body"
     assert item.metadata["score"] is None
-    assert item.metadata["num_comments"] is None
+    assert item.metadata["descendants"] is None
     assert item.metadata["fallback"] == "rss"
     if mode in {"html", "json"}:
         expected_text = "first old comment" if mode == "html" else "top comment"

@@ -193,7 +193,7 @@ class RedditScraper(BaseScraper):
                     metadata={
                         "score": None,
                         "upvote_ratio": None,
-                        "num_comments": None,
+                        "descendants": None,
                         "subreddit": cfg.subreddit,
                         "is_self": None,
                         "flair": None,
@@ -596,7 +596,7 @@ class RedditScraper(BaseScraper):
             metadata={
                 "score": post.get("score"),
                 "upvote_ratio": post.get("upvote_ratio"),
-                "num_comments": post.get("num_comments", 0),
+                "descendants": post.get("num_comments", 0),
                 "subreddit": subreddit,
                 "is_self": is_self,
                 "flair": post.get("link_flair_text"),
