@@ -1536,9 +1536,10 @@ class TestWeComWebhook:
         assert [m["message_kind"] for m in messages] == ["item", "item", "overview"]
         assert [m["item_index"] for m in messages[:-1]] == [2, 1]
 
-    def test_markdown_limit_counts_rendered_utf8_bytes(self, monkeypatch):
+    @pytest.mark.parametrize("msgtype", ["markdown", "markdown_v2"])
+    def test_markdown_limit_counts_rendered_utf8_bytes(self, monkeypatch, msgtype):
         notifier = self._notifier(monkeypatch, request_body={
-            "msgtype": "markdown", "markdown": {"content": "X#{summary}"},
+            "msgtype": msgtype, msgtype: {"content": "X#{summary}"},
         })
         summary = "中" * 1365
         assert self._messages(notifier, summary)[0]["message_kind"] == "summary"

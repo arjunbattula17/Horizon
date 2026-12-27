@@ -116,9 +116,9 @@ def needs_card(body: str | None) -> bool:
         payload = json.loads(body)
     except ValueError:
         return False
-    if not isinstance(payload, dict) or payload.get("msgtype") != "markdown":
+    if not isinstance(payload, dict) or payload.get("msgtype") not in ("markdown", "markdown_v2"):
         return False
-    markdown = payload.get("markdown")
+    markdown = payload.get(payload["msgtype"])
     content = markdown.get("content") if isinstance(markdown, dict) else None
     return isinstance(content, str) and len(content.encode("utf-8")) > WECOM_MARKDOWN_BYTE_LIMIT
 

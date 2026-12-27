@@ -1071,7 +1071,7 @@ For platforms without a platform-specific layout, keep `layout: "markdown"` and 
 
 ### WeCom Group Robot
 
-Set `platform: "wecom"` for a WeCom (企业微信) group robot webhook. With the default `delivery: "summary"`, Horizon checks the rendered Markdown `content` (including the title) against WeCom's 4096-byte UTF-8 limit:
+Set `platform: "wecom"` for a WeCom (企业微信) group robot webhook. With the default `delivery: "summary"`, Horizon checks the rendered `markdown` or `markdown_v2` `content` (including the title) against WeCom's 4096-byte UTF-8 limit:
 
 - A digest that fits within 4096 bytes is sent as one Markdown message.
 - A longer digest is sent as **one `template_card`** (`text_notice`) instead of a second message. The card shows the top headlines and a row that opens the full digest:
