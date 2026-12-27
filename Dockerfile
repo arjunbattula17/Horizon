@@ -38,6 +38,7 @@ VOLUME ["/app/data"]
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
+ENV UV_NO_SYNC=1
 USER horizon
 
 # Run the application
