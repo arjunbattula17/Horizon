@@ -34,7 +34,7 @@ git restore --source=HEAD -- uv.lock
 git merge --ff-only origin/main
 
 # 2. Install/update dependencies using the committed lockfile
-uv sync --locked --quiet
+uv sync --locked --inexact --quiet
 
 # 3. Run Horizon with a hard upper bound via the shell's `timeout` command.
 # Python's asyncio.wait_for lets enrichment continue past a stalled web_search,
