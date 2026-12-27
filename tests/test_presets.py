@@ -44,3 +44,5 @@ def test_alias_source_tag_resolves_to_canonical_and_siblings():
 
     assert match_sources("javascript", presets)
     assert match_sources("ECMAScript", presets)
+    assert match_sources("machine learning", _presets("other", "ml"))
+    assert match_sources("google-cloud", _presets("other", "gcp"))

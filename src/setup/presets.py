@@ -33,7 +33,7 @@ def _matches_input_term(term: str, tokens: set, input_lower: str) -> bool:
             rf"(?<![a-z0-9]){re.escape(normalized)}(?![a-z0-9])",
             input_lower,
         ) is not None
-    return normalized in input_lower
+    return normalized.replace("-", " ") in input_lower.replace("-", " ")
 
 
 def fetch_presets() -> Optional[Dict]:
