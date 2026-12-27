@@ -11,7 +11,7 @@ def html_to_text(value: str) -> str:
         return value
 
     soup = BeautifulSoup(value, "lxml")
-    for block in soup.find_all(_BLOCKS):
+    for block in soup.find_all([*_BLOCKS, "ul", "ol", "table"]):
         previous = block.previous_sibling
         # Ignore formatting whitespace between blocks, never inside preformatted text.
         if (
@@ -24,7 +24,8 @@ def html_to_text(value: str) -> str:
         elif previous is not None and previous.name not in _BLOCKS:
             # Hacker News often starts with bare text followed by a <p>.
             block.insert_before("\n\n")
-        block.append("\n\n")
+        if block.name in _BLOCKS:
+            block.append("\n\n")
     for br in soup.find_all("br"):
         br.replace_with("\n")
     for cell in soup.find_all(["td", "th"]):
