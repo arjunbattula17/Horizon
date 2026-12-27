@@ -446,13 +446,13 @@ otherwise return reasoning text instead of the requested JSON:
 {
   "ai": {
     "provider": "anthropic",
-    "base_url": "https://your-proxy.com/v1",
+    "base_url": "https://your-proxy.com",
     ...
   }
 }
 ```
 
-For `gemini`, leave out the API version: `/v1beta` is added to the URL automatically.
+For `anthropic` and `gemini`, leave out the API version: `/v1` or `/v1beta` is added to the URL automatically.
 
 For OpenAI-compatible gateways, Horizon sends `temperature` by default. If a newer reasoning-style model rejects that parameter with an error such as `temperature is deprecated for this model`, Horizon retries once without it and remembers that capability for later requests.
 
