@@ -53,7 +53,14 @@ def test_search_reads_current_renderer_and_does_not_index_background(tmp_path):
             )},
         ),
     )
-    digest = asyncio.run(DailySummarizer().generate_summary([item], "2026-04-01", 1))
+    without_summary = ContentItem(
+        id="google_news:article:postgres",
+        source_type=SourceType.GOOGLE_NEWS,
+        title="Postgres migration",
+        url="https://example.com/postgres",
+        published_at=datetime(2026, 4, 1, tzinfo=timezone.utc),
+    )
+    digest = asyncio.run(DailySummarizer().generate_summary([item, without_summary], "2026-04-01", 2))
     (tmp_path / "horizon-2026-04-01-en.md").write_text(digest, encoding="utf-8")
     tool = HistorySearchTool(tmp_path)
 
@@ -65,6 +72,7 @@ def test_search_reads_current_renderer_and_does_not_index_background(tmp_path):
     assert "Atlas adds batch inference." in results[0]["text"]
     assert "Zephyr" not in results[0]["text"]
     assert search(tool, "Zephyr") == []
+    assert search(tool, "Postgres")[0]["text"].endswith("Archived summary: Postgres migration")
 
 
 @pytest.mark.parametrize(

@@ -102,7 +102,7 @@ def _read_entries(directory: Path) -> list[HistoryEntry]:
             summary = re.split(r"\n\s*\n", body, maxsplit=1)[0]
             # Only the leading main summary is evidence. Exclude background,
             # previous history callbacks, comments, and reference lists.
-            if summary.startswith(("#", "<", "*")) or re.match(r"^[a-z_]+ · ", summary):
+            if summary.startswith(("#", "<", "*")) or re.match(r"^[a-z_\\]+ · ", summary):
                 summary = ""
             title, url = _plain_text(heading[1]), html.unescape(heading[2])
             summary = _plain_text(summary)
